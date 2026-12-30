@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رحلة داخل الزهرة</title>
+<meta name="claude:search" content="نموذج تفاعلي ثلاثي الأبعاد للزهرة وأجزائها باللغة العربية. يدوّر الطالب الزهرة ويقطعها ويتجول بين أجزائها ثم يحل اختباراً قصيراً. درس علوم عن تركيب الزهرة.">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<style>
+/* Layout: 3D stage fills the screen, course panel beside it (below it on a portrait phone). */
+:root{
+  --bg:#eef3f2; --panel:#ffffff; --ink:#15272c; --muted:#506469; --line:#d5e1df;
+  --accent:#0f6f66; --accent-ink:#ffffff; --good:#1c7c43; --bad:#b0402c;
+  --stage-a:#ffffff; --stage-b:#d9e6e6; --float:rgba(255,255,255,.88);
+  --cyto:#dfe9e6; --outline:#10262c;
+  --display:"Noto Naskh Arabic","Amiri","Geeza Pro",Tahoma,serif;
+  --body:Tahoma,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a1114; --panel:#111b20; --ink:#e5f0ee; --muted:#95aaae; --line:#25363c;
+  --accent:#63e0cc; --accent-ink:#052520; --good:#7fdc9f; --bad:#ff9d85;
+  --stage-a:#16272e; --stage-b:#060b0d; --float:rgba(17,27,32,.88);
+  --cyto:#24383d; --outline:#ffffff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a1114; --panel:#111b20; --ink:#e5f0ee; --muted:#95aaae; --line:#25363c;
+  --accent:#63e0cc; --accent-ink:#052520; --good:#7fdc9f; --bad:#ff9d85;
+  --stage-a:#16272e; --stage-b:#060b0d; --float:rgba(17,27,32,.88);
+  --cyto:#24383d; --outline:#ffffff; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,32vw,390px);grid-template-rows:minmax(0,1fr)}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,var(--stage-a),var(--stage-b) 80%)}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#view.dragging{cursor:grabbing}
+#view.over{cursor:pointer}
+#view:focus-visible{box-shadow:inset 0 0 0 3px var(--accent)}
+#overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font:600 12px/1 var(--body);padding:5px 8px;border-radius:99px;background:var(--float);color:var(--ink);border:1px solid var(--line);will-change:transform}
+.tag.sel{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.mark{position:absolute;left:0;top:0;width:32px;height:32px;margin:0;padding:0;border-radius:50%;pointer-events:auto;cursor:pointer;font:700 14px/1 var(--body);background:var(--float);color:var(--ink);border:2px solid var(--ink)}
+.mark:hover{background:var(--panel)}
+.mark.right{background:var(--good);border-color:var(--good);color:var(--panel)}
+.mark.wrong{background:var(--bad);border-color:var(--bad);color:var(--panel)}
+#hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);margin:0;padding:3px 12px;border-radius:14px;background:var(--float);text-align:center;color:var(--muted);font-size:13px;pointer-events:none}
+#tools{position:absolute;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:0 12px;pointer-events:none}
+#tools>*{pointer-events:auto}
+.group{display:flex;align-items:center;gap:4px;background:var(--float);border:1px solid var(--line);border-radius:12px;padding:4px}
+label.group{padding:4px 12px;gap:10px;font-size:13px;font-weight:600}
+input[type=range]{width:clamp(96px,16vw,180px);height:30px;margin:0;accent-color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tool{min-width:36px;height:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-size:13px;font-weight:600}
+.tool:hover{background:var(--line)}
+.tool[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+#panel{min-width:0;min-height:0;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.pad{padding:20px max(20px,env(safe-area-inset-right,0px)) 20px 20px}
+h1{font:700 clamp(24px,2.6vw,32px)/1.12 var(--display);margin:0 0 6px;text-wrap:balance;letter-spacing:0}
+h2{font:700 26px/1.15 var(--display);margin:0;text-wrap:balance}
+h2:focus{outline:none}
+h3{font:600 11px/1.3 var(--body);color:var(--muted);margin:18px 0 8px}
+p{margin:0 0 10px}
+.sub{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.main:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+.big{width:100%;min-height:54px;font-size:18px;margin-bottom:8px}
+.big.second{min-height:44px;font-size:15px}
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:13px}
+.chip:hover{border-color:var(--ink)}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--c)}
+.where{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-bottom:8px}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--accent)}
+#text{font-size:16.5px;line-height:1.6;margin-top:12px;max-width:60ch}
+.fact{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border-top:1px solid var(--line);padding-top:10px;margin:14px 0 0;font-size:13.5px}
+.fact dt{color:var(--muted)}
+.fact dd{margin:0;font-variant-numeric:tabular-nums}
+.nav{position:sticky;bottom:0;background:var(--panel);padding:12px 0 2px;margin-top:8px}
+.nav .main{flex:1}
+#ask{font:700 21px/1.35 var(--display);margin:0 0 12px}
+#say{min-height:3em;font-size:15px}
+#say.good{color:var(--good);font-weight:600}
+#say.bad{color:var(--bad);font-weight:600}
+.foot{margin-top:auto;border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding-top:12px;padding-bottom:12px}
+.foot p{margin:0}
+.note{display:none;color:var(--muted);font-size:12px;line-height:1.4;margin:-4px 0 10px}
+@media (max-width:760px),(max-height:480px){.note{display:block}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:760px) and (orientation:portrait){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,52fr) minmax(0,48fr)}
+  #panel{border-right:0;border-top:1px solid var(--line)}
+  .pad{padding:14px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px))}
+  .foot{padding-top:10px;padding-bottom:10px}
+  h1{font-size:24px} h2{font-size:22px}
+  #text{font-size:15.5px;margin-top:8px}
+  #hint{font-size:12px;top:8px}
+  #tools{bottom:8px;gap:6px}
+}
+@media (max-width:760px),(max-height:480px){
+  #tools{gap:6px;padding:0 6px;flex-wrap:nowrap}
+  .group{gap:0;padding:3px}
+  label.group{padding:3px 8px;gap:6px;font-size:12px}
+  input[type=range]{width:clamp(56px,18vw,110px)}
+  .tool{min-width:30px;padding:0 6px;font-size:12px}
+}
+@media (max-width:359px){#tools{flex-wrap:wrap}}
+@media (max-height:480px) and (orientation:landscape){
+  .pad{padding-top:12px;padding-bottom:12px}
+  h1{font-size:21px} h2{font-size:20px}
+  #hint{display:none}
+}
+</style>
+</head><body>
+<div id="app">
+  <main id="stage">
+    <canvas id="view" tabindex="0" role="application" aria-label="نموذج ثلاثي الأبعاد للزهرة. الأسهم للتدوير، وعلامتا الزائد والناقص للتكبير، والقوسان المربعان للشريحة، والصفر لإعادة العرض."></canvas>
+    <div id="overlay"></div>
+    <p id="hint">اسحب لتدوير الزهرة. قرّب بإصبعين أو بعجلة الفأرة. المس أي جزء.</p>
+    <div id="tools">
+      <label class="group" for="slice">شريحة <input id="slice" type="range" min="0" max="100" value="60"></label>
+      <div class="group" role="group" aria-label="أدوات العرض">
+        <button class="tool" id="zout" type="button" aria-label="تصغير">&minus;</button>
+        <button class="tool" id="zin" type="button" aria-label="تكبير">+</button>
+        <button class="tool" id="names" type="button" aria-pressed="false">الأسماء</button>
+        <button class="tool" id="motion" type="button">إيقاف</button>
+        <button class="tool" id="reset" type="button">إعادة</button>
+      </div>
+    </div>
+  </main>
+  <aside id="panel" aria-label="جولة في الزهرة">
+    <section id="home" class="pad">
+      <h1>رحلة داخل الزهرة</h1>
+      <p class="sub">اقطع الزهرة، تعرّف على أجزائها، ثم اختبر نفسك.</p>
+      <p class="note">نموذج تعليمي مبسّط، ليس بالقياس الحقيقي.</p>
+      <button class="btn main big" id="start" type="button">ابدأ الجولة</button>
+      <button class="btn big second" id="quizgo" type="button">ابدأ الاختبار</button>
+      <div id="list"></div>
+    </section>
+    <section id="card" class="pad" hidden>
+      <div class="where"><span class="dot" id="swatch"></span><span id="crumb"></span></div>
+      <div class="bar" id="bar"><i></i></div>
+      <div aria-live="polite">
+        <h2 id="name" tabindex="-1"></h2>
+        <p id="text"></p>
+        <dl class="fact"><dt>الوظيفة</dt><dd id="size"></dd><dt>في النموذج</dt><dd id="look"></dd></dl>
+      </div>
+      <div class="row nav">
+        <button class="btn" id="back" type="button">السابق</button>
+        <button class="btn main" id="next" type="button">التالي</button>
+        <button class="btn" id="close" type="button">كل الأجزاء</button>
+      </div>
+    </section>
+    <section id="quiz" class="pad" hidden>
+      <div class="where"><span id="qcount"></span></div>
+      <div class="bar" id="qbar"><i></i></div>
+      <p id="ask" aria-live="polite"></p>
+      <p class="sub" id="how">المس الجزء في النموذج، أو اختر الحرف الذي يشير إليه.</p>
+      <p id="say" role="status"></p>
+      <div class="row nav">
+        <button class="btn" id="reveal" type="button">أرني الجواب</button>
+        <button class="btn main" id="qnext" type="button">السؤال التالي</button>
+        <button class="btn" id="qclose" type="button">خروج</button>
+      </div>
+    </section>
+    <footer class="pad foot"><p>زهرة خنثى نموذجية مبسّطة، وليست بالقياس الحقيقي. يختلف عدد الأجزاء وشكلها من زهرة إلى أخرى. أعدّها Claude.</p></footer>
+  </aside>
+</div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const canvas=$("view"), overlay=$("overlay");
+
+const PARTS=[
+ {key:"pedicel",name:"العنق (حامل الزهرة)",group:"قاعدة الزهرة",color:"#4f8f3a",size:"يحمل الزهرة ويوصل إليها الماء والغذاء",look:"الساق الخضراء في الأسفل",text:"العنق ساق قصيرة تربط الزهرة بالنبات. تمر خلاله أوعية تنقل الماء والأملاح والغذاء إلى أجزاء الزهرة.",ask:"أين الجزء الذي يربط الزهرة بالنبات؟",seen:"ساق خضراء"},
+ {key:"receptacle",name:"التخت",group:"قاعدة الزهرة",color:"#8fb83e",size:"ترتكز عليه جميع أجزاء الزهرة",look:"الانتفاخ الأخضر الفاتح فوق العنق",text:"التخت هو الطرف المنتفخ من العنق. عليه تترتب الأوراق الزهرية: الكأس ثم التويج ثم الطلع ثم المتاع في المركز.",ask:"أين القاعدة التي ترتكز عليها أجزاء الزهرة؟",seen:"انتفاخ أخضر فاتح"},
+ {key:"sepal",name:"السبلات (الكأس)",group:"المحيطات الخارجية",color:"#2f7a45",size:"تحمي الزهرة وهي برعم",look:"الأوراق الخضراء تحت البتلات",text:"السبلات أوراق خضراء صغيرة، ومجموعها يسمى الكأس. تغلّف البرعم وتحميه قبل أن تتفتح الزهرة.",ask:"أي جزء يحمي الزهرة عندما تكون برعماً؟",seen:"أوراق خضراء صغيرة"},
+ {key:"petal",name:"البتلات (التويج)",group:"المحيطات الخارجية",color:"#e0567f",size:"تجذب الحشرات للمساعدة في التلقيح",look:"الأوراق الوردية الكبيرة",text:"البتلات أوراق ملونة، ومجموعها يسمى التويج. يجذب لونها ورائحتها الحشرات التي تنقل حبوب اللقاح.",ask:"أي جزء يجذب الحشرات بلونه؟",seen:"أوراق وردية كبيرة"},
+ {key:"nectary",name:"الغدد الرحيقية",group:"المحيطات الخارجية",color:"#d98a1f",size:"تفرز الرحيق السكري",look:"حبيبات برتقالية عند قاعدة المبيض",text:"الرحيق سائل حلو تتغذى عليه الحشرات. عندما تدخل الحشرة للوصول إليه تلتصق بها حبوب اللقاح. لا توجد هذه الغدد في كل الأزهار.",ask:"أين يُصنع الرحيق؟",seen:"حبيبات برتقالية في القاعدة"},
+ {key:"filament",name:"الخيط",group:"عضو التذكير (الطلع)",color:"#c9b458",size:"يحمل المتك ويرفعه",look:"الخيوط الرفيعة المحيطة بالمتاع",text:"الخيط ساق رفيعة تحمل المتك. الخيط والمتك معاً يكوّنان السداة، ومجموع الأسدية يسمى الطلع.",ask:"أي جزء يحمل المتك ويرفعه؟",seen:"خيوط رفيعة"},
+ {key:"anther",name:"المتك",group:"عضو التذكير (الطلع)",color:"#e8a317",size:"يكوّن حبوب اللقاح",look:"الأكياس البرتقالية المصفرة فوق الخيوط",text:"المتك كيس في أعلى الخيط تتكون داخله حبوب اللقاح. عندما ينضج ينشق فتخرج الحبوب.",ask:"أين تتكون حبوب اللقاح؟",seen:"أكياس في أعلى الخيوط"},
+ {key:"pollen",name:"حبوب اللقاح",group:"عضو التذكير (الطلع)",color:"#f4d000",size:"تحمل الخلايا الذكرية",look:"النقاط الصفراء على المتك وعلى الميسم",text:"حبوب اللقاح دقيقة كالغبار وتحمل الخلايا الذكرية. تنتقل من المتك إلى الميسم بالحشرات أو الرياح، وتسمى هذه العملية التلقيح.",ask:"ما الذي يحمل الخلايا الذكرية؟",seen:"نقاط صفراء صغيرة"},
+ {key:"stigma",name:"الميسم",group:"عضو التأنيث (المتاع)",color:"#9b4fb5",size:"يستقبل حبوب اللقاح",look:"الرأس البنفسجي في قمة المتاع",text:"الميسم قمة المتاع، وغالباً ما يكون لزجاً لتلتصق به حبوب اللقاح.",ask:"أين تستقر حبوب اللقاح عند التلقيح؟",seen:"رأس بنفسجي في القمة"},
+ {key:"style",name:"القلم",group:"عضو التأنيث (المتاع)",color:"#b57fc7",size:"يصل الميسم بالمبيض",look:"العمود البنفسجي الفاتح في الوسط",text:"القلم أنبوب يصل الميسم بالمبيض. تنمو خلاله أنبوبة اللقاح حاملةً الخلايا الذكرية إلى البويضات.",ask:"أي جزء تنمو خلاله أنبوبة اللقاح نحو المبيض؟",seen:"عمود في وسط الزهرة"},
+ {key:"ovary",name:"المبيض",group:"عضو التأنيث (المتاع)",color:"#6fae5c",size:"يحوي البويضات ويتحول إلى ثمرة",look:"الانتفاخ الأخضر المفتوح في الوسط",text:"المبيض هو الجزء المنتفخ أسفل المتاع، وبداخله البويضات. بعد الإخصاب ينمو ويتحول إلى ثمرة.",ask:"أي جزء يتحول إلى ثمرة بعد الإخصاب؟",seen:"انتفاخ أخضر في الوسط"},
+ {key:"ovule",name:"البويضات",group:"عضو التأنيث (المتاع)",color:"#e9e2b8",size:"تتحول إلى بذور بعد الإخصاب",look:"الكرات الفاتحة داخل المبيض",text:"البويضات أجسام صغيرة داخل المبيض. عندما تتحد الخلية الذكرية بالخلية الأنثوية يحدث الإخصاب، ثم تصبح البويضة بذرة.",ask:"ما الذي يتحول إلى بذور؟",seen:"كرات صغيرة داخل المبيض"}
+];
+const byKey={}; PARTS.forEach((p,i)=>{p.id=i;byKey[p.key]=p;});
+
+/* ---------- small math ---------- */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]);
+const norm=a=>{const l=len(a)||1;return [a[0]/l,a[1]/l,a[2]/l];};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+let seed=11;
+const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+const rr=(a,b)=>a+(b-a)*rnd();
+const rdir=()=>{const z=rr(-1,1),t=rr(0,6.2832),s=Math.sqrt(1-z*z);return [s*Math.cos(t),s*Math.sin(t),z];};
+
+/* ---------- geometry ---------- */
+const icoCache=[];
+function ico(level){
+  if(icoCache[level]) return icoCache[level];
+  const t=(1+Math.sqrt(5))/2;
+  let v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(norm);
+  let f=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  for(let l=0;l<level;l++){
+    const mid=new Map(), nf=[];
+    const m=(a,b)=>{const k=a<b?a*100000+b:b*100000+a;let i=mid.get(k);if(i===undefined){i=v.length;v.push(norm(add(v[a],v[b])));mid.set(k,i);}return i;};
+    for(const [a,b,c] of f){const x=m(a,b),y=m(b,c),z=m(c,a);nf.push([a,x,z],[b,y,x],[c,z,y],[x,y,z]);}
+    f=nf;
+  }
+  return icoCache[level]={v,f};
+}
+const Geo=()=>({p:[],n:[],i:[]});
+function normalsFrom(g,first,firstIdx){
+  const p=g.p,n=g.n;
+  for(let k=firstIdx;k<g.i.length;k+=3){
+    const a=g.i[k]*3,b=g.i[k+1]*3,c=g.i[k+2]*3;
+    const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];
+    const x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
+    for(const q of [a,b,c]){n[q]+=x;n[q+1]+=y;n[q+2]+=z;}
+  }
+  for(let q=first*3;q<n.length;q+=3){const l=Math.hypot(n[q],n[q+1],n[q+2])||1;n[q]/=l;n[q+1]/=l;n[q+2]/=l;}
+}
+/* a deformed sphere: map takes a unit direction to a point */
+function blob(g,level,map,keep){
+  const s=ico(level), base=g.p.length/3, bi=g.i.length;
+  for(const d of s.v){const q=map(d);g.p.push(q[0],q[1],q[2]);g.n.push(0,0,0);}
+  for(const [a,b,c] of s.f){
+    if(keep && !keep(mul(add(add(s.v[a],s.v[b]),s.v[c]),1/3))) continue;
+    g.i.push(base+a,base+b,base+c);
+  }
+  normalsFrom(g,base,bi);
+  return g;
+}
+const ball=(g,c,r,level)=>blob(g,level===undefined?2:level,d=>[c[0]+d[0]*r,c[1]+d[1]*r,c[2]+d[2]*r]);
+function spline(pts,step){
+  const out=[];
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[Math.max(i-1,0)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(i+2,pts.length-1)];
+    for(let k=0;k<step;k++){
+      const t=k/step,t2=t*t,t3=t2*t;
+      out.push([0,1,2].map(j=>.5*(2*p1[j]+(p2[j]-p0[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(3*p1[j]-p0[j]-3*p2[j]+p3[j])*t3)));
+    }
+  }
+  out.push(pts[pts.length-1]);
+  return out;
+}
+/* tube along a path; tall stretches the cross-section along z, used for folded walls */
+function tube(g,path,r,sides,tall,closed,bare){
+  const base=g.p.length/3, n=path.length;
+  let prev=null;
+  for(let i=0;i<n;i++){
+    const a=closed?path[(i-1+n)%n]:path[Math.max(i-1,0)], b=closed?path[(i+1)%n]:path[Math.min(i+1,n-1)];
+    const t=norm(sub(b,a));
+    let u;
+    if(tall){u=norm(cross(t,[0,0,1]));}
+    else{
+      if(!prev){u=norm(cross(t,Math.abs(t[1])<.9?[0,1,0]:[1,0,0]));}
+      else{u=norm(sub(prev,mul(t,dot(prev,t))));}
+      prev=u;
+    }
+    const v=norm(cross(t,u)), vs=tall||1;
+    for(let k=0;k<sides;k++){
+      const an=k/sides*6.28318,c=Math.cos(an),s=Math.sin(an);
+      g.p.push(path[i][0]+(u[0]*c+v[0]*s*vs)*r,path[i][1]+(u[1]*c+v[1]*s*vs)*r,path[i][2]+(u[2]*c+v[2]*s*vs)*r);
+      const nn=norm([u[0]*c+v[0]*s/vs,u[1]*c+v[1]*s/vs,u[2]*c+v[2]*s/vs]);
+      g.n.push(nn[0],nn[1],nn[2]);
+    }
+  }
+  const segs=closed?n:n-1;
+  for(let i=0;i<segs;i++)for(let k=0;k<sides;k++){
+    const a=base+i*sides+k,b=base+i*sides+(k+1)%sides,c=base+((i+1)%n)*sides+k,d=base+((i+1)%n)*sides+(k+1)%sides;
+    g.i.push(a,b,c,b,d,c);
+  }
+  if(!closed&&!bare){ball(g,path[0],r,1);ball(g,path[n-1],r,1);}
+  return g;
+}
+
+
+const items=[];
+function item(part,geo,color,opt){
+  const it=Object.assign({part:byKey[part].id,geo,color:hex(color),alpha:1,clip:"none",cull:0,grain:0,model:null},opt||{});
+  items.push(it);return it;
+}
+function hex(h){return [1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);}
+const TAU=Math.PI*2, CUT={clip:"cell"};
+function surf(g,nu,nv,fn){
+  const base=g.p.length/3, bi=g.i.length;
+  for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const q=fn(i/nu,j/nv*2-1);g.p.push(q[0],q[1],q[2]);g.n.push(0,0,0);}
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=base+i*(nv+1)+j,b=a+nv+1;g.i.push(a,a+1,b,a+1,b+1,b);}
+  normalsFrom(g,base,bi);return g;
+}
+const oval=(g,c,r,level)=>blob(g,level,d=>[c[0]+d[0]*r[0],c[1]+d[1]*r[1],c[2]+d[2]*r[2]]);
+const round=(a,r,y)=>[Math.cos(a)*r,y,Math.sin(a)*r];
+
+/* petals and sepals: five each, leaving a gap toward the viewer */
+function leaf(g,a,fr,fy,width,cupping){
+  const d=[Math.cos(a),0,Math.sin(a)], s=[-d[2],0,d[0]];
+  surf(g,26,16,(u,v)=>{
+    const w=width*Math.pow(Math.max(0,Math.sin(Math.PI*(u*.94+.04))),.75), r=fr(u);
+    return add(add(mul(d,r),mul(s,v*w)),[0,fy(u)+cupping*v*v*u,0]);
+  });
+}
+{
+  const petals=Geo(), veins=Geo(), sepals=Geo();
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+i*TAU/5;
+    const fr=u=>1.6+6.4*u, fy=u=>-3.6+6.6*Math.sin(u*1.45);
+    leaf(petals,a,fr,fy,3.3,1.3);
+    for(const k of [-.35,0,.35]){
+      const pts=[];for(let j=0;j<=12;j++){const u=j/12*.72;pts.push(add(round(a,fr(u),fy(u)+.09+1.3*k*k*u),mul([-Math.sin(a),0,Math.cos(a)],k*3.3*u)));}
+      tube(veins,pts,.04,4,0,false,true);
+    }
+    leaf(sepals,a+TAU/10,u=>1.7+4.3*u,u=>-4.0+1.5*u*u-.4*Math.sin(u*3),1.25,.6);
+  }
+  item("petal",petals,"#ec7298",{clip:"cell",grain:.12});
+  item("petal",veins,"#c23f68",{clip:"cell"});
+  item("sepal",sepals,"#3f9152",{clip:"cell",grain:.18});
+}
+item("pedicel",tube(Geo(),spline([[1.3,-10.4,-.3],[.5,-8.2,0],[0,-6,0],[0,-4.3,0]],10),.62,16,0,false,true),"#4f8f3a",{clip:"cell",grain:.14});
+const REC=[0,-4.05,0], RECR=[2.15,1.05,2.15];
+item("receptacle",oval(Geo(),REC,RECR,4),"#8fb83e",{clip:"cell",grain:.15});
+
+{
+  const g=Geo();
+  for(let i=0;i<8;i++) ball(g,round(i*TAU/8+.2,1.95,-3.15),.3,2);
+  item("nectary",g,"#e99a2c",{clip:"cell",grain:.1});
+}
+
+/* ovary: a hollow wall around the ovules */
+const OV=[0,-1.65,0], OVR=[1.75,2.2,1.75], OVI=[1.35,1.82,1.35];
+item("ovary",oval(Geo(),OV,OVR,5),"#6fae5c",{clip:"cell",cull:1,grain:.14});
+item("ovary",oval(Geo(),OV,OVI,4),"#b9dc9c",{clip:"cell",cull:2,grain:.18});
+{
+  const g=Geo();
+  tube(g,[[0,-3.3,-.35],[0,-.2,-.35]],.17,10);
+  for(const y of [-2.75,-1.85,-.95]) for(const s of [-1,1]){
+    oval(g,[s*.62,y,-.05],[.42,.36,.36],3);
+    tube(g,[[0,y-.15,-.35],[s*.4,y,-.1]],.08,6,0,false,true);
+  }
+  item("ovule",g,"#eee6bd",{grain:.12});
+}
+item("style",tube(Geo(),spline([[0,.3,0],[0,2.2,0],[0,4.35,0]],10),.34,18,0,false,true),"#bd8ad0",{clip:"cell",grain:.08});
+item("stigma",blob(Geo(),5,d=>{const k=1+.09*Math.sin(9*d[0])*Math.sin(9*d[2])*Math.sin(9*d[1]+1);return [d[0]*.9*k,4.65+d[1]*.55*k,d[2]*.9*k];}),"#9b4fb5",{clip:"cell",grain:.3});
+
+/* six stamens */
+const STAMENS=[];
+{
+  const fil=Geo(), anth=Geo(), pol=Geo();
+  for(let i=0;i<6;i++){
+    const a=i*TAU/6+.04;
+    const top=round(a,3.45,2.7+(i%2)*.45);
+    STAMENS.push(top);
+    tube(fil,spline([round(a,1.75,-3.55),round(a,2.55,-1.2),round(a,3.1,1.1),top],10),.14,10,0,false,true);
+    const s=[-Math.sin(a),0,Math.cos(a)];
+    for(const k of [-1,1]) oval(anth,add(top,add(mul(s,k*.23),[0,.42,0])),[.28,.68,.28],3);
+    for(let j=0;j<26;j++){const d=rdir();ball(pol,add(top,add([0,.42,0],[d[0]*.55,d[1]*.68,d[2]*.55])),.085,1);}
+  }
+  for(let j=0;j<22;j++){const d=rdir();d[1]=Math.abs(d[1]);ball(pol,[d[0]*.9,4.68+d[1]*.55,d[2]*.9],.09,1);}
+  item("filament",fil,"#e4d58a",{clip:"cell"});
+  item("anther",anth,"#e8a317",{clip:"cell",grain:.2});
+  item("pollen",pol,"#ffe23a",{clip:"cell"});
+}
+
+/* flat faces drawn where the slice passes through solid tissue */
+const capRec=item("receptacle",Geo(),"#d5e79a",{dynamic:true,grain:.15});
+const capOv=item("ovary",Geo(),"#dcefc2",{dynamic:true,grain:.12});
+const capStem=item("pedicel",Geo(),"#a9cf8a",{dynamic:true});
+const capStyle=item("style",Geo(),"#e6cdef",{dynamic:true});
+const capStigma=item("stigma",Geo(),"#c99ad8",{dynamic:true});
+const cut={cell:99,open:0};
+function annulus(g,n,outer,inner){
+  const base=g.p.length/3;
+  for(let i=0;i<n;i++){const o=outer[i],q=inner[i];g.p.push(o[0],o[1],o[2],q[0],q[1],q[2]);g.n.push(0,0,1,0,0,1);}
+  for(let i=0;i<n;i++){const a=base+i*2,b=base+((i+1)%n)*2;g.i.push(a,b,a+1,b,b+1,a+1);}
+}
+function setSlice(v){
+  cut.open=v/100;
+  cut.cell=v<1?99:lerp(8.6,.02,Math.pow(v/100,.6));
+  const z=cut.cell, N=96;
+  for(const it of [capRec,capOv,capStem,capStyle,capStigma]) it.geo=Geo();
+  const ring=(c,r,h)=>{const s=h<r[2]?Math.sqrt(1-(h/r[2])**2):0;const a=[];for(let i=0;i<N;i++){const t=i/N*TAU;a.push([c[0]+Math.cos(t)*r[0]*s,c[1]+Math.sin(t)*r[1]*s,z]);}return a;};
+  const disc=(it,c,r)=>{if(z<r[2]) annulus(it.geo,N,ring(c,r,z),ring(c,[0,0,1],2));};
+  disc(capRec,REC,RECR);
+  if(z<OVR[2]) annulus(capOv.geo,N,ring(OV,OVR,z).map(p=>add(p,[0,0,.015])),ring(OV,OVI,z).map(p=>add(p,[0,0,.015])));
+  if(z<.34){const w=Math.sqrt(.34*.34-z*z), ws=Math.sqrt(.62*.62-z*z);
+    const bar=(g,w,y0,y1)=>annulus(g,2,[[-w,y0,z+.002],[w,y1,z+.002]],[[w,y0,z+.002],[-w,y1,z+.002]]);
+    const quad=(g,w,y0,y1)=>{const b=g.p.length/3;for(const p of [[-w,y0],[w,y0],[w,y1],[-w,y1]]){g.p.push(p[0],p[1],z+.002);g.n.push(0,0,1);}g.i.push(b,b+1,b+2,b,b+2,b+3);};
+    quad(capStyle.geo,w,.5,4.3); quad(capStem.geo,ws,-6,-4.6);
+  }
+  disc(capStigma,[0,4.65,0],[.9,.55,.9]);
+  for(const it of [capRec,capOv,capStem,capStyle,capStigma]) upload(it);
+  dirty=true;
+}
+
+const front=(c,r)=>()=>[c[0],c[1],Math.min(cut.cell,r)];
+const rimX=(c,rx,z0)=>()=>[c[0]+rx,c[1],Math.min(cut.cell,z0)];
+const WHOLE={t:[0,-.9,0],r:10.2,yaw:0,pitch:.34};
+const VIEW={
+  pedicel:{at:()=>[.45,-7.8,0],t:[0,-6.5,0],r:4.6,yaw:0,pitch:.1,slice:60},
+  receptacle:{at:()=>[-1.4,-4.2,Math.min(cut.cell,1.4)],t:REC,r:3.6,yaw:0,pitch:.1,slice:100},
+  sepal:{at:()=>round(-Math.PI/2+TAU/10+2*TAU/5,5,-3.2),t:[0,-3,0],r:7,yaw:-.3,pitch:-.08,slice:0},
+  petal:{at:()=>round(-Math.PI/2-TAU/5,6.2,2.2),t:[0,0,0],r:10,yaw:0,pitch:.6,slice:0},
+  nectary:{at:()=>round(.2+3*TAU/8,1.95,-3.15),t:[0,-3,0],r:3.4,yaw:0,pitch:.3,slice:100},
+  filament:{at:()=>round(3*TAU/6+.04,2.8,-.2),t:[0,.3,0],r:6,yaw:0,pitch:.12,slice:60},
+  anther:{at:()=>add(STAMENS[3],[0,.55,0]),t:[-1.6,2.6,0],r:3.6,yaw:0,pitch:.1,slice:60},
+  pollen:{at:()=>add(STAMENS[0],[0,1.05,0]),t:STAMENS[0],r:1.8,yaw:.2,pitch:.15,slice:60},
+  stigma:{at:()=>[0,5.15,0],t:[0,4.6,0],r:2.4,yaw:0,pitch:.3,slice:60},
+  style:{at:()=>[.3,2.2,0],t:[0,2.2,0],r:3.8,yaw:0,pitch:.08,slice:100},
+  ovary:{at:()=>[1.55,-1.2,Math.min(cut.cell,.5)],t:OV,r:3.1,yaw:0,pitch:.08,slice:100},
+  ovule:{at:()=>[-.62,-1.85,.3],t:OV,r:2.4,yaw:0,pitch:.04,slice:100}
+};
+
+/* ---------- WebGL ---------- */
+let gl=null, prog=null, U={}, pickFB=null, pickTex=null, pickDepth=null, dirty=true;
+const VS=`#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN;
+uniform mat4 uVP,uM; uniform float uOut; out vec3 vW,vN;
+void main(){vec4 w=uM*vec4(aP+aN*uOut,1.);vW=w.xyz;vN=mat3(uM)*aN;gl_Position=uVP*w;}`;
+const FS=`#version 300 es
+precision highp float;
+uniform vec3 uColor,uEye,uL1,uL2,uDimCol,uPick; uniform float uAlpha,uClip,uDim,uHi,uFlat,uPickMode,uGrain;
+in vec3 vW,vN; out vec4 o;
+float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float nz(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){
+ if(vW.z>uClip) discard;
+ if(uPickMode>.5){o=vec4(uPick,1.);return;}
+ if(uFlat>.5){o=vec4(uColor,1.);return;}
+ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n;
+ vec3 v=normalize(uEye-vW);
+ float w=dot(n,uL1)*.5+.5;
+ vec3 base=uColor;
+ if(uGrain>0.) base*=1.+uGrain*(nz(vW*1.5)+.6*nz(vW*4.)-.8);
+ vec3 c=base*(.5+.56*w*w+.12*max(dot(n,uL2),0.));
+ c+=vec3(.2)*pow(max(dot(reflect(-uL1,n),v),0.),26.);
+ float rim=pow(1.-clamp(dot(n,v),0.,1.),3.);
+ c=mix(c,min(base*1.35+.18,vec3(1.)),rim*.42);
+ c+=uHi*base*.16;
+ c=mix(c,uDimCol,uDim);
+ float a=uAlpha; if(a<1.) a=clamp(a+rim*.55,0.,1.);
+ o=vec4(c,a);
+}`;
+function initGL(){
+  gl=canvas.getContext("webgl2",{antialias:true,alpha:true,premultipliedAlpha:true});
+  if(!gl) return false;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o));return o;};
+  prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
+  gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(prog));return false;}
+  gl.useProgram(prog);
+  for(const n of ["uVP","uM","uOut","uColor","uEye","uL1","uL2","uDimCol","uPick","uAlpha","uClip","uDim","uHi","uFlat","uPickMode","uGrain"]) U[n]=gl.getUniformLocation(prog,n);
+  pickFB=gl.createFramebuffer();pickTex=gl.createTexture();pickDepth=gl.createRenderbuffer();
+  return true;
+}
+const meshes=new Map();
+function upload(it){
+  if(!gl) return;
+  const g=it.geo;
+  let m=it.dynamic?it.mesh:meshes.get(g);
+  if(!m){
+    m={vao:gl.createVertexArray(),p:gl.createBuffer(),n:gl.createBuffer(),i:gl.createBuffer(),count:0};
+    if(!it.dynamic) meshes.set(g,m);
+  } else if(!it.dynamic){it.mesh=m;return;}
+  gl.bindVertexArray(m.vao);
+  const use=it.dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW;
+  [[m.p,g.p,0],[m.n,g.n,1]].forEach(([b,data,loc])=>{
+    gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),use);
+    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+  });
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(g.i),use);
+  m.count=g.i.length;
+  gl.bindVertexArray(null);
+  it.mesh=m;
+}
+
+/* ---------- camera ---------- */
+const FOV=32*Math.PI/180;
+const cam={yaw:0,pitch:.34,zoom:1,t:[0,-.9,0],r:10.2};
+let flight=null, W=1,H=1, VP=new Float32Array(16), eye=[0,0,50], basis={r:[1,0,0],u:[0,1,0],f:[0,0,1]};
+const still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let moving=!still, touched=false, clock=0;
+function distance(){
+  const a=W/H, t=Math.tan(FOV/2);
+  const whole=clamp((cam.r-4)/5,0,1);
+  const room=H/Math.max(120,H-60*whole);
+  const need=Math.max(cam.r*(1-.02*whole)*room/t, cam.r*(1+.1*whole)/(t*a));
+  return need*cam.zoom;
+}
+function updateCamera(){
+  const sway=(moving&&!touched&&!flight)?Math.sin(clock*.35)*.11:0;
+  const y=cam.yaw+sway,p=cam.pitch,d=distance();
+  const f=[Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)];
+  const r=norm(cross([0,1,0],f)), u=cross(f,r);
+  /* keep the cell clear of the toolbar */
+  const lift=d*Math.tan(FOV/2)*Math.min(.18,52/H);
+  const tgt=sub(cam.t,mul(u,lift));
+  eye=add(tgt,mul(f,d));
+  basis={r,u,f};
+  const near=Math.max(.3,d-30), far=d+40, k=1/Math.tan(FOV/2), a=W/H;
+  const P=[k/a,0,0,0, 0,k,0,0, 0,0,(far+near)/(near-far),-1, 0,0,2*far*near/(near-far),0];
+  const V=[r[0],u[0],f[0],0, r[1],u[1],f[1],0, r[2],u[2],f[2],0, -dot(r,eye),-dot(u,eye),-dot(f,eye),1];
+  for(let c=0;c<4;c++)for(let row=0;row<4;row++){let s=0;for(let i=0;i<4;i++) s+=P[i*4+row]*V[c*4+i];VP[c*4+row]=s;}
+}
+function flyTo(goal,time){
+  const g=Object.assign({yaw:cam.yaw,pitch:cam.pitch,zoom:1,t:cam.t,r:cam.r},goal);
+  let dy=g.yaw-cam.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  g.yaw=cam.yaw+dy;
+  if(still){Object.assign(cam,g);flight=null;dirty=true;return;}
+  flight={from:{yaw:cam.yaw,pitch:cam.pitch,zoom:cam.zoom,t:cam.t.slice(),r:cam.r},to:g,t:0,time:time||2.1};
+}
+function stepFlight(dt){
+  if(!flight) return;
+  flight.t=Math.min(1,flight.t+dt/flight.time);
+  const x=flight.t, e=x*x*x*(x*(x*6-15)+10), a=flight.from, b=flight.to;
+  cam.yaw=lerp(a.yaw,b.yaw,e);cam.pitch=lerp(a.pitch,b.pitch,e);cam.zoom=lerp(a.zoom,b.zoom,e);cam.r=lerp(a.r,b.r,e);
+  cam.t=[0,1,2].map(i=>lerp(a.t[i],b.t[i],e));
+  if(x>=1) flight=null;
+}
+
+/* ---------- drawing ---------- */
+const IDENT=new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+let theme={};
+function readTheme(){
+  const s=getComputedStyle(document.documentElement);
+  const get=n=>hex(s.getPropertyValue(n).trim());
+  theme={"--cyto":get("--cyto"),outline:get("--outline")};
+  dirty=true;
+}
+let selected=null, hovered=null, mode="home";
+function drawItem(it,pass){
+  const m=it.mesh;
+  if(!m||!m.count) return;
+  gl.uniformMatrix4fv(U.uM,false,it.model||IDENT);
+  gl.uniform1f(U.uClip,it.clip==="cell"?cut.cell:it.clip==="cell"?cut.cell:1e4);
+  if(it.cull){gl.enable(gl.CULL_FACE);gl.cullFace(it.cull===1?gl.BACK:gl.FRONT);} else gl.disable(gl.CULL_FACE);
+  if(pass==="pick"){gl.uniform3f(U.uPick,(it.part+1)/255,0,0);}
+  else{
+    gl.uniform3fv(U.uColor,it.color);
+    gl.uniform1f(U.uAlpha,it.alpha);
+    gl.uniform1f(U.uGrain,it.grain);
+    let dim=0,hi=0;
+    if(selected!==null&&it.part!==selected&&mode!=="quiz") dim=.6;
+    if(it.part===selected||(it.part===hovered&&mode!=="quiz")) hi=1;
+    gl.uniform1f(U.uDim,dim);gl.uniform1f(U.uHi,hi);
+  }
+  gl.bindVertexArray(m.vao);
+  gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);
+}
+function render(){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.disable(gl.SCISSOR_TEST);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
+  gl.uniformMatrix4fv(U.uVP,false,VP);
+  gl.uniform3fv(U.uEye,eye);
+  gl.uniform3fv(U.uL1,norm(add(add(mul(basis.r,-.55),mul(basis.u,.7)),mul(basis.f,.6))));
+  gl.uniform3fv(U.uL2,norm(add(add(mul(basis.r,.8),mul(basis.u,-.3)),mul(basis.f,.3))));
+  gl.uniform3fv(U.uDimCol,theme["--cyto"]);
+  gl.uniform1f(U.uPickMode,0);gl.uniform1f(U.uFlat,0);gl.uniform1f(U.uOut,0);
+  for(const it of items) if(it.alpha>=1) drawItem(it);
+  /* outline around the chosen part */
+  if(selected!==null&&mode!=="quiz"||reveal!==null){
+    const id=reveal!==null?reveal:selected;
+    if(id!==byKey.petal.id&&id!==byKey.sepal.id){
+      const px=2.6*2*distance()*Math.tan(FOV/2)/H;
+      gl.uniform1f(U.uFlat,1);gl.uniform3fv(U.uColor,theme.outline);
+      for(const it of items){
+        if(it.part!==id||it.dynamic) continue;
+        const m=it.mesh;if(!m||!m.count) continue;
+        const scale=it.model?Math.hypot(it.model[0],it.model[1],it.model[2])||1:1;
+        gl.uniformMatrix4fv(U.uM,false,it.model||IDENT);
+        gl.uniform1f(U.uClip,it.clip==="cell"?cut.cell:1e4);
+        gl.uniform1f(U.uOut,px/scale);
+        gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);
+        gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);
+      }
+      gl.uniform1f(U.uFlat,0);gl.uniform1f(U.uOut,0);
+    }
+  }
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+  for(const it of items) if(it.alpha<1) drawItem(it);
+  gl.depthMask(true);gl.disable(gl.BLEND);
+}
+let pickW=0,pickH=0;
+/* which part is under the pointer; small parts get a wider tap area */
+function pick(cx,cy,reach){
+  if(!gl) return null;
+  const w=canvas.width,h=canvas.height,s=w/canvas.clientWidth;
+  if(pickW!==w||pickH!==h){
+    pickW=w;pickH=h;
+    gl.bindTexture(gl.TEXTURE_2D,pickTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER,pickDepth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,pickFB);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,pickTex,0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,pickDepth);
+  }
+  const x=Math.round(cx*s), y=Math.round(h-cy*s), R=Math.max(1,Math.round(reach*s));
+  const x0=clamp(x-R,0,w-1), y0=clamp(y-R,0,h-1), bw=clamp(x+R+1,1,w)-x0, bh=clamp(y+R+1,1,h)-y0;
+  if(bw<1||bh<1) return null;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,pickFB);
+  gl.viewport(0,0,w,h);
+  gl.enable(gl.SCISSOR_TEST);gl.scissor(x0,y0,bw,bh);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
+  gl.uniformMatrix4fv(U.uVP,false,VP);
+  gl.uniform1f(U.uPickMode,1);gl.uniform1f(U.uOut,0);
+  for(const it of items){
+    drawItem(it,"pick");
+  }
+  const buf=new Uint8Array(bw*bh*4);
+  gl.readPixels(x0,y0,bw,bh,gl.RGBA,gl.UNSIGNED_BYTE,buf);
+  gl.uniform1f(U.uPickMode,0);
+  gl.disable(gl.SCISSOR_TEST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  const at=(px,py)=>{const i=((py-y0)*bw+(px-x0))*4;return buf[i]?buf[i]-1:null;};
+  const centre=(x>=x0&&x<x0+bw&&y>=y0&&y<y0+bh)?at(x,y):null;
+  const soft=id=>id===null;
+  if(!soft(centre)) return centre;
+  let best=null,bd=1e9;
+  for(let py=y0;py<y0+bh;py++)for(let px=x0;px<x0+bw;px++){
+    const id=at(px,py);
+    if(soft(id)) continue;
+    const d=(px-x)**2+(py-y)**2;
+    if(d<bd&&d<=R*R){bd=d;best=id;}
+  }
+  return best!==null?best:centre;
+}
+
+/* ---------- labels and quiz markers ---------- */
+function project(p){
+  const x=VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12];
+  const y=VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13];
+  const w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];
+  return w>0?[(x/w*.5+.5)*W,(.5-y/w*.5)*H]:null;
+}
+const SHORT={pedicel:"العنق",sepal:"السبلات",petal:"البتلات"};
+const tags=PARTS.map(p=>{const e=document.createElement("span");e.className="tag";e.textContent=p.name;e.hidden=true;overlay.appendChild(e);return e;});
+let showNames=false, marks=[], reveal=null;
+const shown=key=>key==="ovule"?cut.cell<1.3&&basis.f[2]>.25:true;
+function placeOverlay(){
+  if(!gl) return;
+  const list=[];
+  PARTS.forEach((p,i)=>{
+    const tag=tags[i];
+    const want=mode!=="quiz"&&(showNames||selected===i||hovered===i);
+    const ok=want&&shown(p.key);
+    const v=VIEW[p.key], s=ok?project((selected!==i&&W<520&&v.tag||v.at)()):null;
+    const text=W<520&&selected!==i&&SHORT[p.key]||p.name;
+    if(tag.textContent!==text) tag.textContent=text;
+    tag.hidden=!s||s[0]<0||s[0]>W||s[1]<0||s[1]>H;
+    if(!tag.hidden){
+      tag.classList.toggle("sel",selected===i||hovered===i);
+      list.push({e:tag,x:s[0],y:s[1],w:tag.offsetWidth,h:tag.offsetHeight});
+    }
+  });
+  list.sort((a,b)=>a.y-b.y);
+  const done=[];
+  for(const a of list){
+    a.x=clamp(a.x-a.w/2,4,W-a.w-4);a.y-=a.h/2;
+    for(let n=0;n<8;n++){
+      const hit=done.find(b=>a.x<b.x+b.w+2&&a.x+a.w+2>b.x&&a.y<b.y+b.h+2&&a.y+a.h+2>b.y);
+      if(!hit) break;
+      a.y=hit.y+hit.h+3;
+    }
+    done.push(a);
+    a.e.style.transform=`translate(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px)`;
+  }
+  if(mode==="quiz"){
+    const pos=marks.map(m=>{const s=project(VIEW[m.key].at());return {m,x:s?s[0]:-99,y:s?s[1]:-99,ok:!!s&&shown(m.key)};});
+    for(let it=0;it<6;it++)for(let i=0;i<pos.length;i++)for(let j=i+1;j<pos.length;j++){
+      const a=pos[i],b=pos[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+      if(d<34){const k=(34-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;}
+    }
+    for(const q of pos){
+      q.m.el.hidden=!q.ok||q.x<0||q.x>W||q.y<0||q.y>H;
+      q.m.el.style.transform=`translate(${(q.x-16).toFixed(1)}px,${(q.y-16).toFixed(1)}px)`;
+    }
+  }
+}
+
+/* ---------- main loop ---------- */
+let last=0;
+let sharp=2, slow=0, seen=0;
+function frame(ms){
+  const real=(ms-last)/1000||0, dt=Math.min(.05,real);last=ms;
+  if(moving&&sharp>1&&real>0&&real<.5){
+    seen++;slow+=real;
+    if(seen===90){if(slow/seen>.03){sharp=1;resize();}seen=slow=0;}
+  }
+  if(moving||flight||dirty){
+    if(moving){clock+=dt;}
+    stepFlight(Math.min(.5,real));
+    updateCamera();render();placeOverlay();
+    dirty=false;
+  }
+  requestAnimationFrame(frame);
+}
+function resize(){
+  const r=canvas.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,sharp);
+  W=Math.max(1,r.width);H=Math.max(1,r.height);
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  dirty=true;
+  if(gl){updateCamera();render();placeOverlay();}
+}
+
+/* ---------- course ---------- */
+const slider=$("slice");
+let step=0, inTour=false;
+function setSliderValue(v){slider.value=v;setSlice(+slider.value);}
+let sliceAnim=0;
+function easeSlice(to){
+  const from=+slider.value, id=++sliceAnim;
+  if(still||from===to){setSliderValue(to);return;}
+  let t0=null;
+  const go=ms=>{
+    if(id!==sliceAnim) return;
+    if(t0===null) t0=ms;
+    const x=clamp((ms-t0)/900,0,1);
+    setSliderValue(Math.round(lerp(from,to,x*x*(3-2*x))));
+    if(x<1) requestAnimationFrame(go);
+  };
+  requestAnimationFrame(go);
+}
+function show(section){
+  for(const s of ["home","card","quiz"]) $(s).hidden=s!==section;
+  mode=section;
+  $("panel").scrollTop=0;
+  dirty=true;
+}
+function frameFor(key){
+  const v=VIEW[key];
+  easeSlice(v.slice);
+  touched=true;$("hint").hidden=true;
+  flyTo({t:v.t.slice(),r:v.r,yaw:v.yaw,pitch:v.pitch,zoom:1});
+}
+function openPart(id,fromTour){
+  const p=PARTS[id];
+  inTour=fromTour;
+  if(fromTour) step=id;
+  selected=id;
+  show("card");
+  $("swatch").style.setProperty("--c",p.color);
+  $("crumb").textContent=fromTour?`المحطة ${id+1} من ${PARTS.length} · ${p.group}`:p.group;
+  $("bar").hidden=!fromTour;
+  $("bar").firstElementChild.style.width=((id+1)/PARTS.length*100)+"%";
+  $("name").textContent=p.name;
+  $("text").textContent=p.text;
+  $("size").textContent=p.size;
+  $("look").textContent=p.look;
+  $("back").hidden=!fromTour;
+  $("back").disabled=id===0;
+  $("next").textContent=fromTour?(id===PARTS.length-1?"ابدأ الاختبار":"التالي"):"تابع الجولة من هنا";
+  if(gl) frameFor(p.key);
+}
+function goHome(){
+  const was=selected;
+  selected=null;hovered=null;inTour=false;reveal=null;
+  clearMarks();
+  show("home");
+  if(gl){easeSlice(60);flyTo(Object.assign({zoom:1},WHOLE));}
+  const b=was!==null&&document.querySelector(`[data-id="${was}"]`);
+  (b||$("start")).focus({preventScroll:true});
+}
+$("start").onclick=()=>{openPart(0,true);$("next").focus({preventScroll:true});};
+$("next").onclick=()=>{
+  if(!inTour){openPart(selected,true);return;}
+  if(step===PARTS.length-1){startQuiz();return;}
+  openPart(step+1,true);
+};
+$("back").onclick=()=>{if(step>0){openPart(step-1,true);if(step===0)$("next").focus();}};
+$("close").onclick=goHome;
+
+{
+  const list=$("list");
+  let group="",box=null;
+  PARTS.forEach((p,i)=>{
+    if(p.group!==group){
+      group=p.group;
+      const h=document.createElement("h3");h.textContent=group;list.appendChild(h);
+      box=document.createElement("div");box.className="parts";list.appendChild(box);
+    }
+    const b=document.createElement("button");
+    b.type="button";b.className="chip";b.dataset.id=i;
+    const d=document.createElement("span");d.className="dot";d.style.setProperty("--c",p.color);
+    b.append(d,p.name);
+    b.onclick=()=>{openPart(i,false);$("name").focus({preventScroll:true});};
+    box.appendChild(b);
+  });
+}
+
+/* ---------- quiz ---------- */
+const ROUND=6;
+const quiz={order:[],i:0,score:0,tries:0,done:false,over:false};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function clearMarks(){marks.forEach(m=>m.el.remove());marks=[];}
+function startQuiz(){
+  if(!gl) return;
+  selected=null;hovered=null;reveal=null;inTour=false;
+  quiz.order=shuffle(PARTS.map(p=>p.id)).slice(0,ROUND);
+  quiz.i=0;quiz.score=0;quiz.over=false;
+  clearMarks();
+  PARTS.slice().forEach((p,i)=>{
+    const el=document.createElement("button");
+    el.type="button";el.className="mark";el.textContent=["أ","ب","ج","د","هـ","و","ز","ح","ط","ي","ك","ل"][i];el.dataset.key=p.key;
+    el.setAttribute("aria-label",`العلامة ${el.textContent}: ${p.seen}`);
+    el.onclick=()=>answer(p.id);
+    overlay.appendChild(el);
+    marks.push({key:p.key,el});
+  });
+  show("quiz");
+  touched=true;
+  easeSlice(92);
+  flyTo(Object.assign({zoom:1},WHOLE,{pitch:.2}));
+  question();
+}
+function question(){
+  quiz.tries=0;quiz.done=false;reveal=null;
+  const p=PARTS[quiz.order[quiz.i]];
+  $("qcount").textContent=`السؤال ${quiz.i+1} من ${ROUND} · النتيجة ${quiz.score}`;
+  $("qbar").firstElementChild.style.width=(quiz.i/ROUND*100)+"%";
+  $("ask").textContent=p.ask;
+  $("say").textContent="";$("say").className="";
+  $("how").hidden=false;
+  $("qnext").hidden=true;
+  $("reveal").hidden=false;
+  marks.forEach(m=>m.el.classList.remove("right","wrong"));
+  dirty=true;
+}
+function settle(p){
+  quiz.done=true;reveal=p.id;
+  $("qcount").textContent=`السؤال ${quiz.i+1} من ${ROUND} · النتيجة ${quiz.score}`;
+  $("qbar").firstElementChild.style.width=((quiz.i+1)/ROUND*100)+"%";
+  marks.forEach(m=>{if(m.key===p.key) m.el.classList.add("right");});
+  $("reveal").hidden=true;$("how").hidden=true;
+  $("qnext").hidden=false;
+  $("qnext").textContent=quiz.i===ROUND-1?"اعرض نتيجتي":"السؤال التالي";
+  $("qnext").focus({preventScroll:true});
+  dirty=true;
+}
+function answer(id){
+  if(mode!=="quiz"||quiz.done||quiz.over) return;
+  const want=PARTS[quiz.order[quiz.i]], got=PARTS[id], say=$("say");
+  if(id===want.id){
+    if(quiz.tries===0) quiz.score++;
+    say.className="good";say.textContent=`إجابة صحيحة: ${want.name}.`;
+    settle(want);
+  }else{
+    quiz.tries++;
+    say.className="bad";say.textContent=`ليست هذه. اخترت: ${got.name}. حاول مرة أخرى.`;
+    marks.forEach(m=>{if(m.key===got.key) m.el.classList.add("wrong");});
+  }
+}
+$("reveal").onclick=()=>{
+  const want=PARTS[quiz.order[quiz.i]];
+  $("say").className="";$("say").textContent=`الجواب: ${want.name}. انظر إلى العلامة الخضراء.`;
+  settle(want);
+};
+$("qnext").onclick=()=>{
+  if(quiz.over){startQuiz();return;}
+  if(quiz.i<ROUND-1){quiz.i++;question();return;}
+  quiz.over=true;reveal=null;
+  clearMarks();
+  $("qcount").textContent="انتهى الاختبار";
+  $("ask").textContent=`أجبت ${quiz.score} من ${ROUND} من المحاولة الأولى.`;
+  $("say").className="";
+  $("say").textContent=quiz.score===ROUND?"ممتاز، أجبت عن جميع الأسئلة.":quiz.score>=4?"أحسنت. جولة أخرى ستأتي بأسئلة مختلفة.":"راجع الجولة ثم حاول مرة أخرى.";
+  $("qnext").textContent="العب مرة أخرى";
+  dirty=true;
+};
+$("quizgo").onclick=()=>{startQuiz();const f=overlay.querySelector(".mark");if(f) f.focus({preventScroll:true});};
+$("qclose").onclick=()=>{selected=null;goHome();$("quizgo").focus({preventScroll:true});};
+
+/* ---------- controls ---------- */
+function userMove(){touched=true;flight=null;dirty=true;$("hint").hidden=true;}
+const zoomBy=f=>{userMove();cam.zoom=clamp(cam.zoom*f,.4,2.2);};
+const rotate=(dx,dy)=>{userMove();cam.yaw-=dx;cam.pitch=clamp(cam.pitch+dy,-1.35,1.35);};
+function resetView(){
+  if(mode!=="quiz"){selected=null;}
+  if(mode==="card") show("home");
+  inTour=false;touched=false;
+  easeSlice(mode==="quiz"?92:60);
+  flyTo(Object.assign({zoom:1},WHOLE,mode==="quiz"?{pitch:.2}:{}),1.1);
+  dirty=true;
+}
+slider.oninput=()=>{sliceAnim++;touched=true;setSlice(+slider.value);};
+$("zin").onclick=()=>zoomBy(.83);
+$("zout").onclick=()=>zoomBy(1.2);
+$("reset").onclick=resetView;
+$("names").onclick=e=>{showNames=!showNames;e.currentTarget.setAttribute("aria-pressed",showNames);dirty=true;};
+function setMotion(on){moving=on;$("motion").textContent=on?"إيقاف":"تشغيل";dirty=true;}
+$("motion").onclick=()=>setMotion(!moving);
+setMotion(moving);
+
+const pointers=new Map();
+let downAt=null,pinch=0,lastHover=0;
+canvas.addEventListener("pointerdown",e=>{
+  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pointers.size===1) downAt={x:e.clientX,y:e.clientY,t:performance.now(),far:false,touch:e.pointerType!=="mouse"};
+  else if(downAt) downAt.far=true;
+  pinch=0;
+});
+canvas.addEventListener("pointermove",e=>{
+  const prev=pointers.get(e.pointerId);
+  if(!prev){
+    if(e.pointerType==="mouse"&&performance.now()-lastHover>70){
+      lastHover=performance.now();
+      const r=canvas.getBoundingClientRect();
+      let id=pick(e.clientX-r.left,e.clientY-r.top,4);
+      canvas.classList.toggle("over",id!==null);
+      if(mode==="quiz") id=null;
+      if(id!==hovered){hovered=id;dirty=true;}
+    }
+    return;
+  }
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pointers.size===1){
+    if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>(downAt.touch?10:5)) downAt.far=true;
+    if(downAt&&downAt.far){
+      canvas.classList.add("dragging");hovered=null;
+      rotate((e.clientX-prev[0])*.0065,(e.clientY-prev[1])*.0065);
+    }
+  }else if(pointers.size===2){
+    const [a,b]=[...pointers.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    if(pinch&&d) zoomBy(pinch/d);
+    pinch=d;
+  }
+});
+function up(e){
+  if(!pointers.delete(e.pointerId)) return;
+  pinch=0;
+  if(pointers.size) return;
+  canvas.classList.remove("dragging");
+  if(e.type==="pointerup"&&downAt&&!downAt.far&&performance.now()-downAt.t<700){
+    const r=canvas.getBoundingClientRect();
+    updateCamera();
+    const id=pick(e.clientX-r.left,e.clientY-r.top,downAt.touch?18:8);
+    if(id!==null){
+      if(mode==="quiz") answer(id);
+      else openPart(id,inTour);
+    }
+  }
+  downAt=null;
+}
+canvas.addEventListener("pointerup",up);
+canvas.addEventListener("pointercancel",up);
+canvas.addEventListener("pointerleave",()=>{if(hovered!==null){hovered=null;dirty=true;}});
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoomBy(Math.exp(clamp(e.deltaY*(e.deltaMode?30:1),-200,200)*.0014));},{passive:false});
+canvas.addEventListener("keydown",e=>{
+  const k=e.key;
+  if(k==="ArrowLeft") rotate(.12,0);
+  else if(k==="ArrowRight") rotate(-.12,0);
+  else if(k==="ArrowUp") rotate(0,.1);
+  else if(k==="ArrowDown") rotate(0,-.1);
+  else if(k==="+"||k==="=") zoomBy(.85);
+  else if(k==="-"||k==="_") zoomBy(1.18);
+  else if(k==="["||k==="]"){sliceAnim++;setSliderValue(+slider.value+(k==="]"?5:-5));}
+  else if(k==="0") resetView();
+  else return;
+  e.preventDefault();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mode!=="home") goHome();});
+
+/* ---------- start ---------- */
+function noWebGL(){
+  $("hint").textContent="هذا المتصفح لا يعرض النموذج ثلاثي الأبعاد. قائمة الأجزاء وشرحها تعمل.";
+  $("tools").hidden=true;$("quizgo").hidden=true;
+  gl=null;
+}
+readTheme();
+if(initGL()){
+  items.forEach(upload);
+  setSlice(+slider.value);
+  resize();
+  requestAnimationFrame(frame);
+}else{noWebGL();cut.cell=1;}
+if(window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener("resize",resize);
+new MutationObserver(readTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+if(window.matchMedia){const m=matchMedia("(prefers-color-scheme: dark)");if(m.addEventListener) m.addEventListener("change",readTheme);}
+canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();$("hint").textContent="توقف العرض مؤقتاً وسيعود بعد لحظة.";});
+canvas.addEventListener("webglcontextrestored",()=>{
+  meshes.clear();items.forEach(it=>{it.mesh=null;});pickW=pickH=0;
+  if(initGL()){items.forEach(upload);resize();$("hint").textContent="اسحب لتدوير الزهرة. المس أي جزء.";}
+});
+})();
+</script>
+</script>
+</body></html>
