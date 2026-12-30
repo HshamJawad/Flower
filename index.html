@@ -112,6 +112,7 @@ p{margin:0 0 10px}
   h1{font-size:21px} h2{font-size:20px}
   #hint{display:none}
 }
+.vmsg{color:var(--muted);font-size:13px;margin:6px 0}.vmsg:empty{display:none}
 </style>
 </head><body>
 <div id="app">
@@ -136,12 +137,15 @@ p{margin:0 0 10px}
       <p class="sub">اقطع الزهرة، تعرّف على أجزائها، ثم اختبر نفسك.</p>
       <p class="note">نموذج تعليمي مبسّط، ليس بالقياس الحقيقي.</p>
       <button class="btn main big" id="start" type="button">ابدأ الجولة</button>
+      <button class="btn big second" id="vtour" type="button">🔊 جولة صوتية</button>
       <button class="btn big second" id="quizgo" type="button">ابدأ الاختبار</button>
       <div id="list"></div>
     </section>
     <section id="card" class="pad" hidden>
       <div class="where"><span class="dot" id="swatch"></span><span id="crumb"></span></div>
       <div class="bar" id="bar"><i></i></div>
+      <button class="btn" id="vone" type="button">🔊 استمع</button>
+      <p class="vmsg" role="status"></p>
       <div aria-live="polite">
         <h2 id="name" tabindex="-1"></h2>
         <p id="text"></p>
@@ -157,6 +161,8 @@ p{margin:0 0 10px}
       <div class="where"><span id="qcount"></span></div>
       <div class="bar" id="qbar"><i></i></div>
       <p id="ask" aria-live="polite"></p>
+      <button class="btn" id="vask" type="button">🔊 اقرأ السؤال</button>
+      <p class="vmsg" role="status"></p>
       <p class="sub" id="how">المس الجزء في النموذج، أو اختر الحرف الذي يشير إليه.</p>
       <p id="say" role="status"></p>
       <div class="row nav">
@@ -998,6 +1004,77 @@ canvas.addEventListener("webglcontextrestored",()=>{
   meshes.clear();items.forEach(it=>{it.mesh=null;});pickW=pickH=0;
   if(initGL()){items.forEach(upload);resize();$("hint").textContent="اسحب لتدوير الزهرة. المس أي جزء.";}
 });
+
+/* ---------- spoken commentary (device voice), vocalised for clearer reading ---------- */
+const NARR={
+pedicel:"العُنُقُ، أو حامِلُ الزَّهرةِ. ساقٌ قصيرةٌ تَربِطُ الزَّهرةَ بالنَّباتِ. ويَنقُلُ إليها الماءَ والغِذاءَ.",
+receptacle:"التَّخْتُ. هو الطَّرَفُ المُنتَفِخُ من العُنُقِ. وعليهِ تَرتَكِزُ جميعُ أجزاءِ الزَّهرةِ.",
+sepal:"السَّبَلاتُ. أوراقٌ خضراءُ صغيرةٌ، ومجموعُها يُسمّى الكأسَ. وهي تَحمي الزَّهرةَ عندما تكونُ بُرعُماً.",
+petal:"البَتَلاتُ. أوراقٌ مُلَوَّنةٌ، ومجموعُها يُسمّى التُّوَيجَ. لونُها ورائحتُها يَجذِبانِ الحَشَراتِ.",
+nectary:"الغُدَدُ الرَّحيقيّةُ. تُفرِزُ سائلاً حُلواً اسمُهُ الرَّحيقُ. تأتي الحشرةُ لتَشرَبَهُ، فتَلتَصِقُ بها حُبوبُ اللِّقاحِ.",
+filament:"الخَيطُ. ساقٌ رفيعةٌ تَحمِلُ المُتْكَ. والخَيطُ والمُتْكُ معاً يُكَوِّنانِ السَّداةَ.",
+anther:"المُتْكُ. كيسٌ في أعلى الخَيطِ، تَتَكَوَّنُ داخِلَهُ حُبوبُ اللِّقاحِ.",
+pollen:"حُبوبُ اللِّقاحِ. دقيقةٌ كالغُبارِ. تَنتَقِلُ من المُتْكِ إلى المِيسَمِ، وتُسمّى هذهِ العمليّةُ التَّلقيحَ.",
+stigma:"المِيسَمُ. هو قِمّةُ المَتاعِ. وهو لَزِجٌ غالباً، لِتَلتَصِقَ بهِ حُبوبُ اللِّقاحِ.",
+style:"القَلَمُ. أنبوبٌ يَصِلُ المِيسَمَ بالمَبيضِ. وتنمو خلالَهُ أنبوبةُ اللِّقاحِ.",
+ovary:"المَبيضُ. الجزءُ المُنتَفِخُ في أسفلِ المَتاعِ، وبداخِلِهِ البُوَيضاتُ. وبعدَ الإخصابِ يَتَحوَّلُ إلى ثَمَرةٍ.",
+ovule:"البُوَيضاتُ. أجسامٌ صغيرةٌ داخلَ المَبيضِ. بعدَ الإخصابِ تَتَحوَّلُ إلى بُذورٍ."
+};
+const synth=window.speechSynthesis;
+let voices=[],run=0,auto=false,speakingBtn=null,keep=null,expected="";
+const loadVoices=()=>{voices=synth?synth.getVoices():[];};
+if(synth){loadVoices();synth.addEventListener&&synth.addEventListener("voiceschanged",loadVoices);}
+const msg=t=>document.querySelectorAll(".vmsg").forEach(e=>e.textContent=t);
+const LABEL={vone:"🔊 استمع",vask:"🔊 اقرأ السؤال",vtour:"🔊 جولة صوتية"};
+function hush(){run++;auto=false;speakingBtn=null;if(synth)synth.cancel();for(const k in LABEL)$(k).textContent=LABEL[k];}
+/* one sentence at a time: long utterances get cut off in some browsers */
+function speak(text,done){
+  if(!synth){msg("هذا المتصفح لا يدعم القراءة الصوتية. جرّب متصفح Chrome أو Safari.");hush();return;}
+  loadVoices();
+  const voice=voices.find(v=>/^ar/i.test(v.lang));
+  msg(voices.length&&!voice?"لا يوجد صوت عربي على هذا الجهاز. أضفه من إعدادات «تحويل النص إلى كلام».":"");
+  const id=++run, parts=text.trim().split(/(?<=[.؟!])\s+/).filter(Boolean);
+  synth.cancel();
+  let i=0;
+  const next=()=>{
+    if(id!==run) return;
+    if(i>=parts.length){done&&done();return;}
+    const u=new SpeechSynthesisUtterance(parts[i++]);
+    u.lang=voice?voice.lang:"ar-SA";if(voice)u.voice=voice;u.rate=.85;
+    let started=false;
+    u.onstart=()=>{started=true;};
+    u.onend=next;
+    u.onerror=()=>{if(id===run){msg("تعذّر تشغيل الصوت على هذا الجهاز.");hush();}};
+    keep=u;synth.speak(u);
+    setTimeout(()=>{if(id===run&&keep===u&&!started&&!synth.speaking){msg("لم يبدأ الصوت. تأكد من رفع الصوت ووجود صوت عربي على الجهاز.");hush();}},4000);
+  };
+  next();
+}
+const end=()=>hush();
+$("vone").onclick=()=>{
+  if(speakingBtn==="vone"){hush();return;}
+  hush();speakingBtn="vone";$("vone").textContent="⏹ إيقاف الصوت";
+  speak(NARR[PARTS[selected].key],end);
+};
+function tourStop(i){
+  openPart(i,true);expected=PARTS[i].name;speakingBtn="vone";$("vone").textContent="⏹ إيقاف الجولة الصوتية";
+  const mine=run+1;
+  speak(NARR[PARTS[i].key],()=>setTimeout(()=>{
+    if(!auto||run!==mine) return;
+    if(i<PARTS.length-1) tourStop(i+1); else hush();
+  },900));
+}
+$("vtour").onclick=()=>{hush();auto=true;tourStop(0);};
+$("vask").onclick=()=>{
+  if(speakingBtn==="vask"){hush();return;}
+  hush();speakingBtn="vask";$("vask").textContent="⏹ إيقاف الصوت";
+  speak($("ask").textContent+" "+$("say").textContent,end);
+};
+/* moving somewhere else by hand stops the voice */
+new MutationObserver(()=>{if(speakingBtn==="vone"&&$("name").textContent!==expected&&auto){hush();msg("");}else if(speakingBtn==="vone"&&!auto){hush();}}).observe($("name"),{childList:true});
+for(const k of ["back","next","close","quizgo","start","qnext","qclose","reveal","reset"]) $(k).addEventListener("click",()=>{hush();msg("");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hush();});
+addEventListener("pagehide",hush);
 })();
 </script>
 </script>
